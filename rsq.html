@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>做我的小狗好吗？❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 40px;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            max-width: 90%;
+            width: 600px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+            color: #e84393;
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .emoji-container {
+            font-size: 5rem;
+            margin: 25px 0;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+        
+        .emoji-container:hover {
+            transform: scale(1.1);
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            min-width: 180px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+        }
+        
+        .btn-accept {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            z-index: 20;
+        }
+        
+        .btn-reject {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            position: absolute;
+            transition: all 0.5s ease;
+        }
+        
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .heart {
+            position: absolute;
+            color: rgba(232, 67, 147, 0.5);
+            font-size: 20px;
+            animation: float 5s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(20vw) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .message {
+            font-size: 2rem;
+            color: #e84393;
+            margin-top: 30px;
+            height: 60px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1.2rem;
+                min-width: 140px;
+            }
+            
+            .emoji-container {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    
+    <div class="container">
+        <h1>我可以永远做你的小狗吗？🐶</h1>
+        
+        <div class="emoji-container" id="emoji">🥺</div>
+        
+        <div class="buttons-container">
+            <button class="btn btn-accept" id="acceptBtn">当然好！</button>
+            <button class="btn btn-reject" id="rejectBtn">不好吧...</button>
+        </div>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const rejectBtn = document.getElementById('rejectBtn');
+            const acceptBtn = document.getElementById('acceptBtn');
+            const emoji = document.getElementById('emoji');
+            const message = document.getElementById('message');
+            const heartsContainer = document.getElementById('hearts');
+            const container = document.querySelector('.container');
+            
+            let rejectCount = 0;
+            let isAccepted = false;
+            
+            // 创建漂浮的心形
+            function createHearts() {
+                const heartCount = 50;
+                
+                for (let i = 0; i < heartCount; i++) {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '❤';
+                    heart.classList.add('heart');
+                    
+                    // 随机位置
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = Math.random() * 100 + 'vh';
+                    
+                    // 随机动画延迟和持续时间
+                    heart.style.animationDelay = Math.random() * 5 + 's';
+                    heart.style.animationDuration = (Math.random() * 10 + 5) + 's';
+                    
+                    heartsContainer.appendChild(heart);
+                }
+            }
+            
+            // 移动拒绝按钮到随机位置
+            function moveRejectButton() {
+                if (isAccepted) return;
+                
+                // 增加拒绝次数
+                rejectCount++;
+                
+                // 更新表情
+                if (rejectCount === 1) {
+                    emoji.textContent = '😢';
+                } else if (rejectCount >= 2) {
+                    emoji.textContent = '😭';
+                }
+                
+                // 计算容器尺寸
+                const containerRect = container.getBoundingClientRect();
+                
+                // 计算按钮尺寸
+                const buttonRect = rejectBtn.getBoundingClientRect();
+                
+                // 计算最大可移动范围（确保按钮完全在容器内）
+                const maxX = containerRect.width - buttonRect.width;
+                const maxY = containerRect.height - buttonRect.height;
+                
+                // 生成随机位置
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+                
+                // 应用新位置
+                rejectBtn.style.left = randomX + 'px';
+                rejectBtn.style.top = randomY + 'px';
+            }
+            
+            // 鼠标/触摸接近按钮时移动
+            function handleApproach(e) {
+                if (isAccepted) return;
+                
+                // 获取鼠标/触摸位置
+                const x = e.clientX || (e.touches && e.touches[0].clientX);
+                const y = e.clientY || (e.touches && e.touches[0].clientY);
+                
+                if (!x || !y) return;
+                
+                // 获取按钮位置
+                const buttonRect = rejectBtn.getBoundingClientRect();
+                const buttonCenterX = buttonRect.left + buttonRect.width / 2;
+                const buttonCenterY = buttonRect.top + buttonRect.height / 2;
+                
+                // 计算距离
+                const distance = Math.sqrt(
+                    Math.pow(x - buttonCenterX, 2) + 
+                    Math.pow(y - buttonCenterY, 2)
+                );
+                
+                // 如果鼠标/手指接近按钮（小于150px），移动按钮
+                if (distance < 150) {
+                    moveRejectButton();
+                }
+            }
+            
+            // 接受按钮点击事件
+            acceptBtn.addEventListener('click', function() {
+                isAccepted = true;
+                emoji.textContent = '🥰';
+                message.textContent = '我爱你宝宝，我会永远乖乖的';
+                
+                // 添加庆祝效果
+                celebrate();
+            });
+            
+            // 庆祝函数
+            function celebrate() {
+                // 改变背景
+                document.body.style.background = 'linear-gradient(135deg, #8E2DE2, #4A00E0)';
+                
+                // 添加更多爱心
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => {
+                        const heart = document.createElement('div');
+                        heart.innerHTML = '❤';
+                        heart.classList.add('heart');
+                        heart.style.left = Math.random() * 100 + 'vw';
+                        heart.style.top = '100vh';
+                        heart.style.color = '#ff9ed8';
+                        heart.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                        heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                        heartsContainer.appendChild(heart);
+                        
+                        // 移除爱心避免内存泄漏
+                        setTimeout(() => {
+                            heart.remove();
+                        }, 5000);
+                    }, i * 100);
+                }
+            }
+            
+            // 初始化
+            createHearts();
+            
+            // 监听鼠标移动和触摸移动事件
+            document.addEventListener('mousemove', handleApproach);
+            document.addEventListener('touchmove', handleApproach);
+            
+            // 初始移动一次拒绝按钮
+            moveRejectButton();
+        });
+    </script>
+</body>
+</html>
